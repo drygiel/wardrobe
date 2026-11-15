@@ -47,6 +47,13 @@ export const PAGES = [
     description: `Rysunek techniczny szafy ${SIZE_TEXT}: widoki z przodu, z boku i z góry, cztery sekcje oraz zestawienie wszystkich elementów.`,
   },
   {
+    href: '/pokoj',
+    label: 'Pokój',
+    blurb: 'Szafa w pokoju, z każdej strony.',
+    title: 'Pokój – Szafa 2025',
+    description: `Szafa ${SIZE_TEXT} w modelu 3D pokoju: obróć widok, zajrzyj od okna albo z góry.`,
+  },
+  {
     href: '/galeria',
     label: 'Galeria',
     blurb: '33 rendery szafy w pokoju.',

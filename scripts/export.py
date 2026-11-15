@@ -4,6 +4,8 @@
 # Frame.glb: the frame pieces P01-P14 and their laid-out copies on the boards (CutPlan).
 # Electric.glb: the Electric collection, cables as meshes, no UVs: the site colours it by name, it never enters the atlas.
 # Hardware.glb: frame and interior dowels, hinges, mount blocks and shelf pins, no UVs: the editor colours them by name, they never enter the atlas.
+# Room.glb: the room for /pokoj, without the hall (vertex group "Hall"), the radiator as its box (Radiator_Box) and the window;
+# no UVs, material names only: the site gives each material its own flat colour.
 # app/components/grain.json: grain direction of every wooden part, read from its UVMap.
 # app/components/cutlist.json: the frame's order list (sizes, boards, 45° cuts, LED grooves, dowel holes) for /rama.
 import json
@@ -22,6 +24,7 @@ parts = [o for o in wardrobe
          if (o.type == 'MESH' and 'Baked' in o.data.uv_layers and o not in pieces) or o.name.endswith('_Pivot')]
 plan = [o for o in bpy.data.collections['CutPlan'].all_objects if o.type == 'MESH']
 electric = list(bpy.data.collections['Electric'].objects)
+window = [o for o in bpy.data.collections['Window'].all_objects if o.type == 'MESH']
 hardware = [o for name in ('1a_Dowels', '3_Hinges', '4a_ShelfPins', '4b_Dowels') for o in bpy.data.collections[name].all_objects if o.type == 'MESH']
 
 cut = view_layer.layer_collection.children['CutPlan']
@@ -32,18 +35,19 @@ def layers(layer):
 
 
 # Every exported collection must be in the view layer to be selected, also one excluded while editing (2_Fronts)
-included = [cut] + layers(view_layer.layer_collection.children['Wardrobe'])
+included = [cut] + layers(view_layer.layer_collection.children['Wardrobe']) + layers(view_layer.layer_collection.children['Room'])
 excluded = {layer.name: layer.exclude for layer in included}
 for layer in included:
     layer.exclude = False
 selection = [o.name for o in bpy.context.selected_objects]
 active = view_layer.objects.active
-hidden = [o for o in parts + pieces + plan + electric + hardware if o.hide_get()]
+radiator = bpy.data.objects['Radiator_Box']
+hidden = [o for o in parts + pieces + plan + electric + hardware + window + [radiator] if o.hide_get()]
 scene = bpy.context.scene
 frame = scene.frame_current
 
 
-def export(objs, name, animations, texcoords=True):
+def export(objs, name, animations, texcoords=True, materials='NONE'):
     for o in view_layer.objects:
         o.select_set(False)
     for o in objs:
@@ -51,7 +55,7 @@ def export(objs, name, animations, texcoords=True):
         o.select_set(True)
     view_layer.objects.active = objs[0]
     bpy.ops.export_scene.gltf(filepath=models + name, export_format='GLB', use_selection=True, export_apply=True,
-                              export_materials='NONE', export_texcoords=texcoords, export_normals=True,
+                              export_materials=materials, export_image_format='NONE', export_texcoords=texcoords, export_normals=True,
                               export_vertex_color='NONE', export_draco_mesh_compression_enable=True,
                               export_cameras=False, export_lights=False, export_extras=False,
                               export_animations=animations, export_animation_mode='ACTIONS')
@@ -219,7 +223,28 @@ def cut_list(pieces):
     return rows
 
 
+# The room as one mesh without the hall: faces whose every corner is in "Hall" go; the room's floor shares corners with it
+def room_without_hall():
+    source = bpy.data.objects['Room']
+    mesh = source.data.copy()
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    deform = bm.verts.layers.deform.active
+    hall = source.vertex_groups['Hall'].index
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(hall in v[deform] for v in f.verts)], context='FACES_ONLY')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    bm.to_mesh(mesh)
+    bm.free()
+    copy = bpy.data.objects.new('Room_Shell', mesh)
+    copy.matrix_world = source.matrix_world
+    scene.collection.objects.link(copy)
+    return copy
+
+
+shell = None
 try:
+    shell = room_without_hall()
+    export([shell, radiator] + window, 'Room.glb', False, texcoords=False, materials='EXPORT')
     export(parts, 'Wardrobe.glb', True)
     export(pieces + plan, 'Frame.glb', False)
     scene.frame_set(scene.frame_start)  # the door magnets and hinge cups are exported where the closed doors hold them
@@ -231,6 +256,10 @@ try:
     with open(bpy.path.abspath('//wardrobe/app/components/cutlist.json'), 'w', encoding='utf-8') as file:
         json.dump(cut_list(pieces), file, ensure_ascii=False, indent=1)
 finally:
+    if shell:
+        mesh = shell.data
+        bpy.data.objects.remove(shell)
+        bpy.data.meshes.remove(mesh)
     scene.frame_set(frame)
     for o in hidden:
         o.hide_set(True)

@@ -45,6 +45,7 @@ const router = createBrowserRouter(
         page('/pomiar', () => import('@/editor')),
         page('/galeria', () => import('@/galeria')),
         page('/plan', () => import('@/plan')),
+        page('/pokoj', () => import('@/pokoj')),
         page('/okucia', () => import('@/okucia')),
         page('*', () => import('@/notFound')),
       ],
