@@ -5,7 +5,7 @@ export const SIZE = { width: 2688, height: 2655, depth: 530, depthOverall: 560 }
 export const SIZE_TEXT = `${SIZE.width} × ${SIZE.height} × ${SIZE.depth} mm`;
 export const COUNTS = { parts: 99, sections: 4, framePieces: 15, boards: 3, drawers: 6, hinges: 17, hingedDoors: 7, shelfPins: 44, adjustableShelves: 9, pinnedShelves: 11, interiorDowels: 115 };
 
-export const SITE_URL = 'https://drygiel.github.io/wardrobe/';
+export const SITE_URL = 'https://szafa.drygiel.com/';
 export const REPO_URL = 'https://github.com/drygiel/wardrobe';
 
 // One menu for every page, in the order the home page tells the story; the footer and the "next page" link read it too.

@@ -4,7 +4,7 @@
 
 A modern 3D wardrobe visualization application built with React Three Fiber, featuring interactive 3D models, VR/AR support, and responsive design.
 
-[**Live Demo**](https://drygiel.github.io/wardrobe/)
+[**Live Demo**](https://szafa.drygiel.com/)
 
 ## 🚀 Features
 
@@ -206,7 +206,7 @@ This project is private and proprietary.
 
 ## 🔗 Links
 
-- [Live Demo](https://drygiel.github.io/wardrobe/)
+- [Live Demo](https://szafa.drygiel.com/)
 - [Three.js Documentation](https://threejs.org/docs/)
 - [React Three Fiber](https://docs.pmnd.rs/react-three-fiber)
 - [React Three Drei](https://github.com/pmndrs/drei)
