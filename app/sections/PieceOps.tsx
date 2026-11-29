@@ -6,7 +6,7 @@ import type { MarkHover } from '@/editor/PartDrawing';
 import { boreText, faceText, finishText, grooveText, laterText, mitreText, type Piece, position } from './orderList';
 import styles from './PieceOps.module.scss';
 
-// Where the frame's dowels are bought: wolfcraft 2908000, beech 8 x 40 mm, DIN 68150, 40 in a pack for the frame's 36
+// Where the frame's dowels are bought: wolfcraft 2908000, beech 8 x 40 mm, DIN 68150, 40 in a pack for the frame's 32
 const DOWELS = 'https://www.elektrykasklep.pl/towar/2908000-wolfcraft-kolek-drewniany-bukowy/';
 
 // The hole or the groove in focus, by the ids the drawing's marks carry; hovering either side sets it

@@ -7,7 +7,12 @@ import LedSection from '@/sections/LedSection';
 import Footer from '@/sections/Footer';
 import Meta from '@/sections/Meta';
 import NextPage from '@/sections/NextPage';
+import { measure } from '@/home/layers';
 import { COUNTS, pageAt, SIZE } from '@/site';
+
+// The measuring page with the frame alone, seen from the front left: its dowels and the strips in its grooves stay,
+// the strips that lie on interior boards are switched off one by one
+const FRAME_MEASURE = `${measure('frame', 'dowels', 'led')}&off=LED_B_Shelf-02,LED_B_Side-L,LED_B_Side-R,LED_C_Side-R-Lower,LED_D_Side-R&pos=3.107,2.563,2.306&target=-0.463,1.283,-0.335`;
 
 export default function RamaPage() {
   return (
@@ -35,10 +40,16 @@ export default function RamaPage() {
         }
         hint="Przeciągnij, aby obrócić."
         actions={
-          <Link className="btn" to="#rozkroj">
-            Rozłóż na płyty
-            <Icon name="down" />
-          </Link>
+          <>
+            <Link className="btn" to={FRAME_MEASURE}>
+              <Icon name="measure" />
+              Zmierz ramę
+            </Link>
+            <Link className="btn" to="#rozkroj">
+              Rozłóż na płyty
+              <Icon name="down" />
+            </Link>
+          </>
         }
         id="rozkroj"
         label="Z płyty do ramy"

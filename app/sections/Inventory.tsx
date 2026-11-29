@@ -105,7 +105,7 @@ export default function Inventory() {
         </table>
       </div>
       <p className={styles.after}>
-        „Razem bez okuć” to formatki, półki, szuflady, fronty, uchwyty, plecy i paski LED. Zawiasy, kołki i klocki liczone są osobno. Pomiar pokazuje 391 elementów, bo dolicza też każdą część
+        „Razem bez okuć” to formatki, półki, szuflady, fronty, uchwyty, plecy i paski LED. Zawiasy, kołki i klocki liczone są osobno. Pomiar pokazuje 387 elementów, bo dolicza też każdą część
         okuć i elektryki.
       </p>
     </section>

@@ -12,7 +12,7 @@ const t = totals();
 const holes = PIECES.flatMap(p => p.holes);
 const frame = holes.filter(h => /^J\d\d$/.test(h.label));
 assert.equal(t.pieces, 15);
-assert.equal(frame.length, 72);
+assert.equal(frame.length, 64);
 assert.ok(frame.every(h => h.depth === 21 && h.d === 8));
 assert.ok(PIECES.every(p => p.board && /^BG\d$/.test(p.board)), 'every piece lies on a board');
 assert.ok(PIECES.every(p => p.grain && [p.length, p.width].includes(p.grain)), 'the grain runs along a side of the piece');
@@ -23,7 +23,7 @@ assert.ok(PIECES.every(p => p.holes.every(h => h.entry.every((v, i) => v >= -0.1
 // Cabinet D's dowels and right-hand pins are in its side board IN_D_Side-R, not in the posts P09 and P01
 const count = (label: string) => holes.filter(h => h.label === label).length;
 assert.deepEqual([count('kołek półki'), count('podpórka'), count('kabel')], [0, 6, 1]);
-assert.equal(t.holes, 72 + 7);
+assert.equal(t.holes, 64 + 7);
 assert.deepEqual(PIECES.flatMap(p => p.later.map(() => p.name.slice(0, 3))), ['P04', 'P04']);
 assert.equal(laterText(PIECES[3].later[0]), 'po sklejeniu skrzynki C, nie w stolarni: kabel: spód, 99 od frontu, 35,5 od prawej, Ø8 na wylot');
 assert.ok(holes.every(h => !!h.through === (h.label === 'kabel')));
