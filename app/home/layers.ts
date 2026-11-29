@@ -18,7 +18,7 @@ export type Layer = {
 
 // In order along each column: the right one serves the far end of the stack, the left one the near end
 export const LAYERS: Layer[] = [
-  { id: 'back', label: 'Plecy i panel boczny', x: 1.35, side: 'right', to: measure('back'), at: [0.4, 0.82] },
+  { id: 'back', label: 'Plecy', x: 1.35, side: 'right', to: measure('back'), at: [0.4, 0.82] },
   { id: 'dowels', label: 'Kołki i klocki', x: 0.9, side: 'right', to: measure('dowels', 'blocks'), at: [0.5, 0.7] },
   { id: 'light', label: 'Światło LED', x: 0.45, side: 'right', to: '/elektryka', at: [0.6, 0.8] },
   { id: 'frame', label: 'Rama', x: 0, side: 'right', to: '/rama', at: [0.7, 0.92] },

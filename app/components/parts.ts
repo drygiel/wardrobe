@@ -27,7 +27,7 @@ export const GROUPS = [
   { id: 'interior', label: 'Półki i przegrody' },
   { id: 'drawers', label: 'Szuflady' },
   { id: 'fronts', label: 'Fronty' },
-  { id: 'back', label: 'Plecy i panel boczny' },
+  { id: 'back', label: 'Plecy' },
   { id: 'led', label: 'Taśmy LED' },
   { id: 'dowels', label: 'Kołki' },
   { id: 'interiorDowels', label: 'Kołki wnętrza' },

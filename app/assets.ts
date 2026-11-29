@@ -2,6 +2,8 @@ const base = import.meta.env.BASE_URL;
 
 export const WARDROBE_GLB = `${base}models/Wardrobe.glb`;
 export const FRAME_GLB = `${base}models/Frame.glb`;
+// The frame's cutting order for the joiner, printed by `yarn pdf` from the same list the /rama page shows
+export const ORDER_PDF = `${base}docs/rama-zlecenie-ciecia.pdf`;
 export const ELECTRIC_GLB = `${base}models/Electric.glb`;
 export const HARDWARE_GLB = `${base}models/Hardware.glb`;
 export const ROOM_GLB = `${base}models/Room.glb`; // the room for /pokoj, flat colours by material name

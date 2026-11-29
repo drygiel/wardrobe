@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useCursor, useGLTF } from '@react-three/drei';
 import cn from 'classnames';
-import { FRAME_BOARDS, FRAME_GLB, FRAME_PIECES, flatPiece } from '@/assets';
+import { FRAME_BOARDS, FRAME_GLB, FRAME_PIECES, flatPiece, ORDER_PDF } from '@/assets';
 import { grainAxis } from '@/components/grain';
 import { GROUPS } from '@/components/parts';
 import { Icon } from '@/editor/icons';
@@ -12,7 +12,7 @@ import { keptSpans, type MarkHover, PartDrawing } from '@/editor/PartDrawing';
 import { mm, partLabel } from '@/editor/labels';
 import { ALL_LAYERS, BreakToggle, type Layers, marksOf, PieceChips } from './PieceChips';
 import { focusOf, NO_FOCUS, PieceOps } from './PieceOps';
-import { code, grooveText, PIECES, type Piece, plural, position, SHEET, size, toCsv, totals } from './orderList';
+import { code, finishText, grooveText, holeText, laterText, mitreText, PIECES, type Piece, plural, SHEET, size, toCsv, totals } from './orderList';
 import styles from './CutList.module.scss';
 
 type FrameResult = { scene: THREE.Group; nodes: Record<string, THREE.Mesh> };
@@ -379,7 +379,7 @@ export default function CutList() {
           <Link className="mention" to="#led">
             frezem pod LED
           </Link>{' '}
-          i każdym otworem na kołek, policzona z{' '}
+          i każdym otworem, policzona z{' '}
           <Link className="mention" to="/pomiar">
             modelu 3D
           </Link>
@@ -397,10 +397,13 @@ export default function CutList() {
           <button className="link" onClick={() => window.print()}>
             Drukuj listę
           </button>
-          <button className="btn" onClick={() => download(toCsv(), 'rama-formatki.csv')}>
-            <Icon name="download" />
+          <button className="link" onClick={() => download(toCsv(), 'rama-formatki.csv')}>
             Pobierz CSV
           </button>
+          <a className="btn" href={ORDER_PDF} download="rama-zlecenie-ciecia.pdf">
+            <Icon name="download" />
+            Pobierz PDF dla stolarni
+          </a>
         </div>
       </header>
 
@@ -463,7 +466,7 @@ export default function CutList() {
                   onBroken={() => setBroken(!broken)}
                 />
               </Suspense>
-              <figcaption>Trzy rzuty z modelu. Otwory na kołki przerywaną linią, frez LED na bursztynowo.</figcaption>
+              <figcaption>Trzy rzuty z modelu. Otwory przerywaną linią, frez LED na bursztynowo.</figcaption>
             </figure>
             <figure
               className={cn(styles.locator, across && styles.locatorOver)}
@@ -494,7 +497,8 @@ export default function CutList() {
 
       <table className={styles.printTable}>
         <caption>
-          Lista do zamówienia: {TOTALS.pieces} formatek z {TOTALS.boards} płyt {SHEET} mm, {TOTALS.holes} {plural(TOTALS.holes, 'otwór', 'otwory', 'otworów')} na kołki 8 × 40 mm
+          Lista do zamówienia: {TOTALS.pieces} formatek z {TOTALS.boards} płyt {SHEET} mm, {TOTALS.holes} {plural(TOTALS.holes, 'otwór', 'otwory', 'otworów')}. J01–J16 to kołki ramy
+          8 × 40 mm. Otwór w ścięciu 45° biegnie wzdłuż podanego boku formatki, nie prostopadle do ścięcia.
         </caption>
         <thead>
           <tr>
@@ -513,15 +517,18 @@ export default function CutList() {
               <td>{size(p)}</td>
               <td>{p.board}</td>
               <td>
-                {p.mitres > 0 && <div>Ścięcia 45°: {p.mitres}</div>}
+                {p.grain && <div>Słoje wzdłuż boku {mm(p.grain)}</div>}
+                {p.mitres > 0 && <div>Ścięcia 45°: {mitreText(p)}</div>}
                 {p.grooves.map(g => (
                   <div key={g.face}>{grooveText(g)}</div>
                 ))}
                 {p.holes.map((h, i) => (
-                  <div key={i}>
-                    {h.dowel}: {h.face}, {position(h)}, Ø{mm(h.d)} × {mm(h.depth)}
-                  </div>
+                  <div key={i}>{holeText(h)}</div>
                 ))}
+                {p.later.map((h, i) => (
+                  <div key={i}>{laterText(h)}</div>
+                ))}
+                <div>{finishText(p)}</div>
               </td>
             </tr>
           ))}

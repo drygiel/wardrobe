@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import cn from 'classnames';
+import { mm } from '@/editor/labels';
 import type { DrawingMarks } from '@/editor/PartDrawing';
 import { type Piece, plural } from './orderList';
 import styles from './PieceChips.module.scss';
@@ -54,6 +55,7 @@ export function PieceChips({ piece, layers, onToggle, className }: { piece: Piec
   return (
     <ul className={cn(styles.chips, className)} aria-label="Obróbka na rysunku">
       {piece.board && <li className={styles.chip}>Płyta {piece.board}</li>}
+      {piece.grain && <li className={styles.chip}>Słoje wzdłuż {mm(piece.grain)}</li>}
       {piece.mitres > 0 && chip('mitres', `${piece.mitres} × ścięcie 45°`, styles.mitre)}
       {piece.grooves.length > 0 && chip('grooves', 'Frez LED', styles.led)}
       {piece.holes.length > 0 && chip('holes', `${piece.holes.length} ${plural(piece.holes.length, 'otwór', 'otwory', 'otworów')}`, styles.hole)}

@@ -51,7 +51,7 @@ export default function RamaPage() {
                 <Link className="mention" to="#zamowienie">
                   trzech płytach 3000 × 620 × 40 mm
                 </Link>
-                . Rozbieramy ją od góry, formatka po formatce, i odkładamy każdą tam, skąd została wycięta.
+                . Rozbieramy ją od lewego boku, formatka po formatce, i odkładamy każdą tam, skąd została wycięta.
               </>
             ),
           },
@@ -68,14 +68,14 @@ export default function RamaPage() {
             ),
           },
           {
-            title: 'Montaż od podłogi',
+            title: 'Montaż od prawej ściany',
             text: (
               <>
-                Najpierw wieńce dolne, potem boki i słupki,{' '}
+                Najpierw słupki i poprzeczki szafy D przy prawej ścianie, potem wieńce dolne. Wieńce górne z{' '}
                 <Link className="mention" to="/plan">
-                  wnęka C
+                  wnęką C
                 </Link>{' '}
-                z półką, na końcu wieńce górne. Każda formatka wchodzi na swoje miejsce z góry.
+                skręca się na podłodze i wsuwa w prawo na podporach. Lewy bok zamyka ramę na końcu, wsuwany od lewej.
               </>
             ),
           },

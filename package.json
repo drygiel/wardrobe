@@ -14,7 +14,10 @@
     "atlas": "tsx scripts/atlas.ts",
     "bake": "tsx scripts/blender.ts scripts/bake.py && yarn atlas",
     "bake:frame": "tsx scripts/blender.ts scripts/bake.py --frame && yarn atlas",
-    "export:model": "tsx scripts/blender.ts scripts/export.py"
+    "export:model": "tsx scripts/blender.ts scripts/export.py",
+    "export:list": "tsx scripts/blender.ts scripts/export.py --list",
+    "pdf": "tsx scripts/pdf.ts",
+    "order": "yarn export:list && yarn pdf"
   },
   "dependencies": {
     "@react-three/drei": "^10.0.7",

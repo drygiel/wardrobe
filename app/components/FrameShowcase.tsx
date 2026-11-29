@@ -13,7 +13,7 @@ type Result = GLTF & { nodes: Record<string, THREE.Mesh> };
 const STILL = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // The story along T (0..1 the hero scrolling away, then one whole step per chapter):
-// 1..2 the frame goes back onto its boards, 2..3 the cutting plan from above, 3..4 assembly from the floor up, 4..5 the frame
+// 1..2 the frame goes back onto its boards, 2..3 the cutting plan from above, 3..4 assembly from the right wall, 4..5 the frame
 const STORY = {
   // 1: assembled, 0: every piece lying on its board
   built: [
@@ -72,6 +72,14 @@ const CLEAR = 0.15; // m: what a carried piece keeps below it over everything al
 const LIFT = 0.25; // m: first straight up off the board
 const BOARDS_GAP = 0.45; // m: the boards lie in front of the frame, this far from its front edge
 
+// The order the frame can go together in its room, 5 mm from the right wall and 6 mm under the ceiling: the D posts
+// and crossbars by the wall, the floor rails, the niche, the top rails, the left side last
+const ORDER = ['P09', 'P11', 'P12', 'P01', 'P08', 'P02', 'P04', 'P03', 'P05', 'P15', 'P06', 'P07', 'P10', 'P13', 'P14'];
+const order = (name: string) => ORDER.indexOf(name.slice(0, 3));
+// These two meet standing pieces in mitres with dowels along the frame's width: they go in sideways, from the left
+const SLID = ['P08', 'P14'];
+const SLIDE = 0.4; // m
+
 type Piece = {
   name: string;
   geometry: THREE.BufferGeometry;
@@ -91,8 +99,8 @@ const boxOf = (geometry: THREE.BufferGeometry, position: THREE.Vector3, quaterni
 
 const sphereOf = (box: THREE.Box3) => box.getBoundingSphere(new THREE.Sphere());
 
-// The bare frame for /rama. It comes apart and goes together as a joiner would build it: one piece at a time, from the
-// floor up, each lifted off its board, carried above everything already standing and lowered straight into its place
+// The bare frame for /rama. It comes apart and goes together as it is built in the room: one piece at a time, from the
+// right wall, each lifted off its board, carried above everything already standing and lowered or slid into its place
 export function FrameShowcase({ progress }: { progress: RefObject<ShowcaseProgress> }) {
   const { nodes } = useGLTF(FRAME_GLB) as unknown as Result;
   const invalidate = useThree(s => s.invalidate);
@@ -127,19 +135,19 @@ export function FrameShowcase({ progress }: { progress: RefObject<ShowcaseProgre
         box: boxOf(node.geometry, node.position, node.quaternion),
       };
     });
-    // Floor rails first, then what stands on them, the niche from its bottom, the shelf, the top rails last:
-    // nothing is ever lowered through a piece already in place above it
-    raw.sort((a, b) => Math.round(a.box.min.y * 100) - Math.round(b.box.min.y * 100) || a.box.max.y - b.box.max.y);
+    raw.sort((a, b) => order(a.name) - order(b.name));
 
     let top = boards.max.y + 0.04; // the pieces lying on the boards
     const pieces: Piece[] = raw.map(p => {
       const rise = Math.max(0, top + CLEAR - p.box.min.y);
       top = Math.max(top, p.box.max.y);
-      return { ...p, lifted: p.laid.clone().setY(p.laid.y + LIFT), above: p.placed.clone().setY(p.placed.y + rise) };
+      // The frame's left is -z (Blender's +y)
+      const above = SLID.includes(p.name.slice(0, 3)) ? p.placed.clone().setZ(p.placed.z - SLIDE) : p.placed.clone().setY(p.placed.y + rise);
+      return { ...p, lifted: p.laid.clone().setY(p.laid.y + LIFT), above };
     });
 
     // The air the carried pieces pass through counts for the framing too
-    const both = frame.clone().union(boards).expandByPoint(new THREE.Vector3(frame.min.x, top + CLEAR + 0.3, frame.min.z));
+    const both = frame.clone().union(boards).expandByPoint(new THREE.Vector3(frame.min.x, top + CLEAR + 0.3, frame.min.z - SLIDE));
     return { pieces, offset, frame: sphereOf(frame), both: sphereOf(both), plan: sphereOf(boards) };
   }, [nodes]);
 
