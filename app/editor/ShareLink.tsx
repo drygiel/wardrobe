@@ -49,11 +49,21 @@ export function ShareLink() {
   const app = useApp();
   const catalog = useCatalog();
   const lastWrite = useRef(0);
+  // True while a render still lacks what the address asked for: a write then would drop it from the address.
+  // From the start, because a frame can come before the effect that reads the address
+  const stale = useRef<((now: typeof app) => boolean) | null>(() => true);
   const waitingPin = useRef<string | null>(null); // the part may mount only after its group is shown
 
   useEffect(() => {
-    lastWrite.current = performance.now(); // lets the state set below land before the first write
     const link = readLink();
+    const before = app;
+    stale.current = now =>
+      Boolean(
+        (link.hidden && now.hidden === before.hidden) ||
+          ((link.off || link.only) && now.hiddenParts === before.hiddenParts) ||
+          (link.columns && now.columns === before.columns) ||
+          (link.grain && !now.grain),
+      );
     if (link.grain) app.setGrain(true);
     if (link.columns) app.setColumns(new Set(link.columns));
     if (link.hidden) app.setHidden(new Set(link.hidden));
@@ -73,6 +83,9 @@ export function ShareLink() {
       selection.pin(mesh);
       waitingPin.current = null;
     }
+
+    if (stale.current?.(app)) return;
+    stale.current = null;
 
     const now = performance.now();
     if (now - lastWrite.current < WRITE_EVERY) return;
