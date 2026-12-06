@@ -39,7 +39,7 @@ const CHAPTERS = [
   {
     show: '2.62 2.74 3.02 3.1',
     title: 'Szuflady i zawiasy',
-    text: `Osiem szuflad głębokości 487 mm i ${COUNTS.hinges} zawiasów z puszką 35 mm.`,
+    text: `${COUNTS.drawers} szuflad, w tym cztery w komodzie, i ${COUNTS.hinges} zawiasów z puszką 35 mm.`,
     to: '/okucia',
     label: 'Zobacz okucia',
   },

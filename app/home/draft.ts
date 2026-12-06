@@ -3,7 +3,9 @@ import { COLUMNS } from '@/components/parts';
 // Dimension lines of the drawing in model space: they lie on the wall (x = 0) and on the floor, so they turn with the model
 type V3 = [number, number, number];
 
-const WIDTH = 2.688;
+const WIDTH = 3.2;
+const WARDROBE = 2.28; // the frame ends here; the commode beside it is shallower
+const COMMODE_DEPTH = 0.35;
 const HEIGHT = 2.66;
 const DEPTH = 0.53;
 const TOP = 2.84;
@@ -39,9 +41,11 @@ tick(HEIGHT, RIGHT);
 [0, HEIGHT].forEach(y => wall.add([0, y, 0.03], [0, y, RIGHT + 0.05]));
 
 const floor = lines();
-floor.add([-DEPTH, 0, -WIDTH], [-DEPTH, 0, 0]);
+floor.add([-DEPTH, 0, -WARDROBE], [-DEPTH, 0, 0]);
 floor.add([-DEPTH, 0, 0], [0, 0, 0]);
-floor.add([-DEPTH, 0, -WIDTH], [0, 0, -WIDTH]);
+floor.add([-DEPTH, 0, -WARDROBE], [-COMMODE_DEPTH, 0, -WARDROBE]);
+floor.add([-COMMODE_DEPTH, 0, -WARDROBE], [-COMMODE_DEPTH, 0, -WIDTH]);
+floor.add([-COMMODE_DEPTH, 0, -WIDTH], [0, 0, -WIDTH]);
 floor.add([-DEPTH, 0, RIGHT], [0, 0, RIGHT]);
 [-DEPTH, 0].forEach(x => floor.add([x - 0.028, 0, RIGHT - 0.028], [x + 0.028, 0, RIGHT + 0.028]));
 

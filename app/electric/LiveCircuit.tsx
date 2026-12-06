@@ -1,11 +1,11 @@
 import type { CSSProperties, ReactNode } from 'react';
 import cn from 'classnames';
 import { useCircuit } from './circuit';
-import { contact, DIMMERS, type DimmerId, DOOR_IDS, type DoorId, FULL_WATT, type LedId, LEDS, num, PSU_WATT, stripWatt, VOLT } from './data';
+import { contact, DIMMERS, type DimmerId, DOOR_IDS, type DoorId, DRAWER_OF, frontName, FULL_WATT, type LedId, LEDS, num, PSU_WATT, stripWatt, VOLT } from './data';
 import styles from './Elektryka.module.scss';
 
 const W = 1320;
-const H = 790;
+const H = 880;
 const at = (x: number, y: number): CSSProperties => ({ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` });
 
 const RAIL = 340;
@@ -15,8 +15,8 @@ const DIMMER_W = 170;
 const STRIP = 900;
 const PX_PER_METRE = 120;
 
-const ROW: Record<LedId, number> = { L8: 90, L7: 170, L6: 250, L1: 350, L2: 440, L3: 530, L4: 615, L5: 705 };
-// K1 to K7 in series, two rows between the rail and Ś3
+const ROW: Record<LedId, number> = { L8: 90, L7: 170, L6: 250, L1: 350, L2: 440, L3: 530, L4: 615, L5: 705, L9: 795 };
+// K1 to K8 in series, two rows between the rail and Ś3
 const REEDS: { door: DoorId; x: number; y: number }[] = DOOR_IDS.map((door, i) => ({ door, x: i < 4 ? 392 + i * 58 : 566 - (i - 4) * 58, y: i < 4 ? 400 : 480 }));
 
 function Wire({ d, kind, live }: { d: string; kind: 'power' | 'signal' | 'mains'; live: boolean }) {
@@ -51,8 +51,8 @@ function ReedButton({ x, y, door }: { x: number; y: number; door: DoorId }) {
       className={styles.hit}
       style={{ ...at(x, y), width: `${(44 / W) * 100}%`, height: `${(44 / H) * 100}%` }}
       aria-pressed={open}
-      aria-label={`Drzwi ${door}, kontaktron ${contact(door)}`}
-      title={`Drzwi ${door}: ${open ? 'otwarte' : 'zamknięte'}`}
+      aria-label={`${frontName(door)}, kontaktron ${contact(door)}`}
+      title={DRAWER_OF[door] ? `Szuflada ${door}: ${open ? 'otwarta' : 'zamknięta'}` : `Drzwi ${door}: ${open ? 'otwarte' : 'zamknięte'}`}
       onClick={() => circuit.toggleDoor(door)}
     />
   );
@@ -84,7 +84,7 @@ export function LiveCircuit() {
       <div className={styles.circuitHead}>
         <div>
           <h2 id="obwod-h">Obwód na żywo</h2>
-          <p>Trzy ściemniacze: Ś1 regał A, Ś2 wnęka C, Ś3 cały środek. Paski jednej grupy wiszą równolegle na jej ściemniaczu. Włącz S1, klikaj kontaktrony, przesuwaj jasność.</p>
+          <p>Trzy ściemniacze: Ś1 regał A, Ś2 wnęka C, Ś3 cały środek i górna szuflada komody. Paski jednej grupy wiszą równolegle na jej ściemniaczu. Włącz S1, klikaj kontaktrony, przesuwaj jasność.</p>
         </div>
         <dl className={styles.meter} aria-live="polite">
           <div>
@@ -107,7 +107,7 @@ export function LiveCircuit() {
 
       <div className={styles.scroller}>
         <div className={styles.diagram}>
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Schemat połączeń: gniazdko, zasilacz 24 V, szyny, włącznik S1, kontaktrony, trzy ściemniacze i osiem pasków LED">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Schemat połączeń: gniazdko, zasilacz 24 V, szyny, włącznik S1, kontaktrony, trzy ściemniacze i dziewięć pasków LED">
             <Wire d={`M108 370H170`} kind="mains" live />
             <Wire d={`M300 370H${RAIL}`} kind="power" live />
             <Wire d={`M${RAIL} 170V705`} kind="power" live />
@@ -133,7 +133,7 @@ export function LiveCircuit() {
               Na włączniku
             </text>
             <text className={styles.group} x={RAIL + 16} y="318">
-              Na drzwiach
+              Na drzwiach i szufladzie
             </text>
 
             <g className={cn(styles.switchSymbol, circuit.s1 && styles.switchOn)}>
@@ -221,7 +221,7 @@ export function LiveCircuit() {
       <ul className={styles.legend}>
         <li className={styles.lPower}>24 V, plus. Minus jest wspólny i na schemacie go nie ma.</li>
         <li className={styles.lMains}>230 V, tylko przewód fabryczny zasilacza.</li>
-        <li className={styles.lSignal}>Pętla kontaktronów K1 do K7, połączonych szeregowo. Otwarcie dowolnych drzwi ją rozwiera i cały środek płynnie się rozjaśnia.</li>
+        <li className={styles.lSignal}>Pętla kontaktronów K1 do K8, połączonych szeregowo. Otwarcie dowolnych drzwi albo górnej szuflady komody ją rozwiera i cały środek płynnie się rozjaśnia.</li>
       </ul>
     </section>
   );

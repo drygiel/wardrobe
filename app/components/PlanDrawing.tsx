@@ -35,7 +35,7 @@ const VIEW_NAMES: Record<PlanView, string> = {
   front: 'widok z przodu',
   side: 'widok z boku',
   top: 'widok z góry',
-  A: 'regał A',
+  A: 'regał A z komodą',
   B: 'szafa B',
   C: 'wnęka C',
   D: 'szafa D',

@@ -16,6 +16,7 @@ import styles from '@/okucia/Okucia.module.scss';
 
 const SHELF_PINS = 'https://sklep.merkuryam.pl/Podporka-polki-szyby-fi-5x16-z-otulina-gumka-50szt-p8946';
 const DEPTH = 487; // drawer depth in Szafa4.blend
+const COMMODE_DEPTH = 300; // the commode's drawer boxes, without their fronts
 const SLIDE = Math.round(DEPTH * 0.7); // how far the site and the bake slide a drawer out (parts.ts, scripts/bake.py)
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -213,8 +214,8 @@ function DrawerSection() {
         <div className={styles.text}>
           <h2 id="szuflady-h">Szuflady</h2>
           <p>
-            Pięć szuflad w szafie B i jedna we wnęce C, razem {COUNTS.drawers}. Wszystkie mają
-            głębokość {DEPTH} mm.
+            Pięć szuflad w szafie B, jedna we wnęce C i cztery w komodzie, razem {COUNTS.drawers}.
+            Szuflady szafy mają głębokość {DEPTH} mm, szuflady komody {COMMODE_DEPTH} mm.
           </p>
           <p className={styles.readout}>
             <span>Wysuw</span>
@@ -440,7 +441,7 @@ export default function OkuciaPage() {
               <b>Prowadnice szuflad</b>
               <span>
                 Model ich nie zawiera. Trzeba je dobrać do szuflady głębokości {DEPTH} mm i wysuwu{' '}
-                {SLIDE} mm.
+                {SLIDE} mm, a w komodzie do skrzynek głębokości {COMMODE_DEPTH} mm z luzem 13 mm po bokach.
               </span>
             </li>
             <li id="podporki">

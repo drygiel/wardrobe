@@ -48,9 +48,9 @@ export default function Inventory() {
     const list = [
       { name: 'Formatki ramy', count: framePieces.length, size: thickness(framePieces), note: 'Lity dąb, z trzech płyt 3000 × 620 × 40 mm', to: '/rama', label: 'Rama' },
       { name: 'Półki i przegrody', count: interior.length, size: thickness(interior), note: 'Wnętrze sekcji A, B, C i D', to: measure('interior'), label: 'Pomiar' },
-      { name: 'Szuflady', count: of(name => kindOf(name) === 'drawer').length, size: 'gł. 487 mm', note: 'Pięć w szafie B, jedna we wnęce C', to: '/okucia#szuflady', label: 'Okucia' },
-      { name: 'Fronty', count: fronts.length, size: thickness(fronts), note: 'Drzwi, front regału A i maskownica', to: measure('fronts'), label: 'Pomiar' },
-      { name: 'Uchwyty', count: of(name => kindOf(name) === 'handle').length, size: '–', note: 'Na drzwiach dolnych', to: measure('fronts'), label: 'Pomiar' },
+      { name: 'Szuflady', count: of(name => kindOf(name) === 'drawer').length, size: 'gł. 487 i 300 mm', note: 'Pięć w szafie B, jedna we wnęce C, cztery w komodzie', to: '/okucia#szuflady', label: 'Okucia' },
+      { name: 'Fronty', count: fronts.length, size: thickness(fronts), note: 'Drzwi, fronty szuflad komody i maskownica', to: measure('fronts'), label: 'Pomiar' },
+      { name: 'Uchwyty', count: of(name => kindOf(name) === 'handle').length, size: '–', note: 'Na drzwiach dolnych i szufladach komody', to: measure('fronts'), label: 'Pomiar' },
       { name: 'Plecy', count: back.length, size: thickness(back), note: 'Zamykają szafę od tyłu', to: measure('back'), label: 'Pomiar' },
       { name: 'Paski LED', count: of(name => kindOf(name) === 'led').length, size: `${num(LED_METRES, 2)} m`, note: '24 V, w rowkach 18 × 7,5 mm', to: '/elektryka', label: 'Elektryka' },
       { name: 'Zawiasy', count: fixings.filter(box => box.name.endsWith('_Cup')).length, size: 'puszka Ø35 mm', note: 'Na siedmiu drzwiach', to: '/okucia#zawiasy', label: 'Okucia' },
@@ -105,7 +105,7 @@ export default function Inventory() {
         </table>
       </div>
       <p className={styles.after}>
-        „Razem bez okuć” to formatki, półki, szuflady, fronty, uchwyty, plecy i paski LED. Zawiasy, kołki i klocki liczone są osobno. Pomiar pokazuje 387 elementów, bo dolicza też każdą część
+        „Razem bez okuć” to formatki, półki, szuflady, fronty, uchwyty, plecy i paski LED. Zawiasy, kołki i klocki liczone są osobno. Pomiar pokazuje 405 elementów, bo dolicza też każdą część
         okuć i elektryki.
       </p>
     </section>

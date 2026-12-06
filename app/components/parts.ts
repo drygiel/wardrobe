@@ -56,8 +56,9 @@ export const groupOf = (name: string): GroupId => {
   return 'interior';
 };
 
-// Columns ("słupki") along model z, front view left to right; dividers taken at their centres
-export const COLUMNS = { A: [-2.688, -2.28], B: [-2.28, -1.054], C: [-1.054, -0.694], D: [-0.694, 0] } as const;
+// Columns ("słupki") along model z, front view left to right; dividers taken at their centres.
+// A is the open shelves (408 mm) over the commode, which runs on to 3.2 m
+export const COLUMNS = { A: [-3.2, -2.28], B: [-2.28, -1.054], C: [-1.054, -0.694], D: [-0.694, 0] } as const;
 export type Column = keyof typeof COLUMNS;
 export const COLUMN_NAMES = Object.keys(COLUMNS) as Column[];
 const DOOR_COLUMN: Record<string, Column> = { F01: 'B', F02: 'B', F03: 'B', F04: 'B', F05: 'C', F06: 'D', F07: 'D' };
@@ -83,7 +84,7 @@ export function columnsOf(node: THREE.Object3D): Column[] {
   return columns;
 }
 
-// Door mesh to its clip: hinged doors swing on their F0x_Pivot, the section A door rotates itself
+// Door mesh to its clip: hinged doors swing on their F0x_Pivot
 export const DOORS: Record<string, string> = {
   'F01_B_Door-Bottom-L': 'Hinge.Pivot.B.BLAction',
   'F02_B_Door-Bottom-R': 'Hinge.Pivot.B.BRAction',
@@ -92,7 +93,6 @@ export const DOORS: Record<string, string> = {
   'F05_C_Door-Bottom': 'Hinge.Pivot.C.BAction',
   'F06_D_Door-Bottom': 'Hinge.Pivot.D.BAction',
   'F07_D_Door-Top': 'Hinge.Pivot.D.TAction',
-  'F09_A_Door': 'OpenBShelve',
 };
 
 // Damping ratio ~0.6 lets a door swing a little past open and settle back; drawers are critically damped.

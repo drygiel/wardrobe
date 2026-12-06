@@ -18,12 +18,13 @@ assert.ok(PIECES.every(p => p.board && /^BG\d$/.test(p.board)), 'every piece lie
 assert.ok(PIECES.every(p => p.grain && [p.length, p.width].includes(p.grain)), 'the grain runs along a side of the piece');
 assert.ok(PIECES.every(p => p.holes.every(h => h.entry.every((v, i) => v >= -0.1 && v <= p.box[i] + 0.1))), 'holes start on the piece');
 
-// The cutters of the Boolean modifiers: 6 shelf pins in P05 (D-06..08; the blind board D-09 is dowelled) and 3 cable
-// holes drilled right through, two of them (P04) only once the C box is glued: those are off the joiner's list.
+// The cutters of the Boolean modifiers: 6 shelf pins in P05 (D-06..08; the blind board D-09 is dowelled) and 5 cable
+// holes drilled right through: three in P14 (the commode's contact K8, its strip L9 and the shelf unit's strip L8) and
+// two in P04, drilled only once the C box is glued: those are off the joiner's list.
 // Cabinet D's dowels and right-hand pins are in its side board IN_D_Side-R, not in the posts P09 and P01
 const count = (label: string) => holes.filter(h => h.label === label).length;
-assert.deepEqual([count('kołek półki'), count('podpórka'), count('kabel')], [0, 6, 1]);
-assert.equal(t.holes, 64 + 7);
+assert.deepEqual([count('kołek półki'), count('podpórka'), count('kabel')], [0, 6, 3]);
+assert.equal(t.holes, 64 + 9);
 assert.deepEqual(PIECES.flatMap(p => p.later.map(() => p.name.slice(0, 3))), ['P04', 'P04']);
 assert.equal(laterText(PIECES[3].later[0]), 'po sklejeniu skrzynki C, nie w stolarni: kabel: spód, 99 od frontu, 35,5 od prawej, Ø8 na wylot');
 assert.ok(holes.every(h => !!h.through === (h.label === 'kabel')));
@@ -38,7 +39,7 @@ const csv = toCsv();
 assert.ok(csv.startsWith('﻿"Kod";"Formatka"'));
 assert.equal(csv.split('\r\n').length, PIECES.length + 1);
 assert.match(holeText(PIECES[0].holes[0]), /^J\d\d: .+, Ø8 × 21$/);
-assert.equal(holeText(holes.find(h => h.through)!), 'kabel: prawy bok, 99 od frontu, 609 od dołu, Ø8 na wylot');
+assert.equal(holeText(holes.find(h => h.through)!), 'kabel: prawy bok, 209 od frontu, 945 od dołu, Ø8 na wylot');
 
 // Four groove ends stop in the wood (P03, P05, both of P14); P09 has no groove, cabinet D's strip is on its side board
 assert.deepEqual(PIECES.flatMap(p => p.grooves.flatMap(g => g.blind.map(end => `${p.name.slice(0, 3)} ${end}`))), ['P03 dolny', 'P05 dolny', 'P14 dolny', 'P14 górny']);

@@ -1,12 +1,12 @@
 {
+"A_Bottom-Commode": {
+"x": "z",
+"y": "z",
+"z": "y"
+},
 "A_Carcass": {
 "x": "y",
 "z": "y"
-},
-"A_Shelf-01": {
-"x": "z",
-"y": "z",
-"z": "x"
 },
 "A_Shelf-02": {
 "x": "z",
@@ -23,7 +23,31 @@
 "y": "z",
 "z": "x"
 },
-"A_Shelf-Bottom": {
+"A_Side-Commode-L": {
+"x": "y",
+"z": "y"
+},
+"A_Worktop-Commode": {
+"x": "z",
+"y": "z",
+"z": "y"
+},
+"DR_A_Drawer-01": {
+"x": "z",
+"y": "z",
+"z": "x"
+},
+"DR_A_Drawer-02": {
+"x": "z",
+"y": "z",
+"z": "x"
+},
+"DR_A_Drawer-03": {
+"x": "z",
+"y": "z",
+"z": "x"
+},
+"DR_A_Drawer-04": {
 "x": "z",
 "y": "z",
 "z": "x"
@@ -60,11 +84,6 @@
 },
 "F05_C_Door-Bottom": {
 "x": "y",
-"z": "y"
-},
-"F09_A_Door": {
-"x": "y",
-"y": "z",
 "z": "y"
 },
 "IN_B_Divider-01": {

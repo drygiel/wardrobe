@@ -170,7 +170,7 @@ def cut_list(pieces):
     # What can hide a face of a frame piece: the wardrobe's other boards and the room. LED strips, fronts, hardware and
     # the unused panels hide nothing
     boards = [c for c in list(bpy.data.collections['Wardrobe'].all_objects) + [bpy.data.objects['Room']]
-              if c.type == 'MESH' and re.match(r'(P\d\d|IN|A|[BCD]\d)_|Room$', c.name)]
+              if c.type == 'MESH' and re.match(r'(P\d\d|IN|A|[ABCD]\d)_|Room$', c.name)]
 
     def others(o):
         verts, polys = [], []

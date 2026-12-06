@@ -1,9 +1,10 @@
 // Figures the copy quotes, in millimetres. `parts` is every board, front, handle and LED strip, without hardware and wiring.
+// `width` runs from the D end to the far side of the commode beside section A.
 // `depthOverall` runs from the front of the handles to the back of the frame; the HDF backs sit inside it.
 // tests/site.test.ts counts and measures them again in the exported models.
-export const SIZE = { width: 2688, height: 2655, depth: 530, depthOverall: 560 };
+export const SIZE = { width: 3200, height: 2655, depth: 530, depthOverall: 560 };
 export const SIZE_TEXT = `${SIZE.width} × ${SIZE.height} × ${SIZE.depth} mm`;
-export const COUNTS = { parts: 99, sections: 4, framePieces: 15, boards: 3, drawers: 6, hinges: 17, hingedDoors: 7, shelfPins: 44, adjustableShelves: 9, pinnedShelves: 11, interiorDowels: 115 };
+export const COUNTS = { parts: 113, sections: 4, framePieces: 15, boards: 3, drawers: 10, hinges: 17, hingedDoors: 7, shelfPins: 44, adjustableShelves: 9, pinnedShelves: 11, interiorDowels: 115 };
 
 export const SITE_URL = 'https://szafa.drygiel.com/';
 export const REPO_URL = 'https://github.com/drygiel/wardrobe';
@@ -21,9 +22,9 @@ export const PAGES = [
   {
     href: '/okucia',
     label: 'Okucia',
-    blurb: 'Osiem szuflad i 17 zawiasów w ruchu.',
+    blurb: 'Dziesięć szuflad i 17 zawiasów w ruchu.',
     title: 'Okucia – Szafa 2025',
-    description: 'Okucia szafy: 8 szuflad głębokości 487 mm i 17 zawiasów puszkowych Ø35 mm na 7 drzwiach, z wymiarami z modelu 3D.',
+    description: 'Okucia szafy: 10 szuflad, w tym cztery w komodzie, i 17 zawiasów puszkowych Ø35 mm na 7 drzwiach, z wymiarami z modelu 3D.',
   },
   {
     href: '/rama',
@@ -35,9 +36,9 @@ export const PAGES = [
   {
     href: '/elektryka',
     label: 'Elektryka',
-    blurb: 'Osiem pasków LED, kable i otwory do wywiercenia.',
+    blurb: 'Dziewięć pasków LED, kable i otwory do wywiercenia.',
     title: 'Elektryka – Szafa 2025',
-    description: 'Elektryka szafy: osiem pasków LED 24 V, ukryty włącznik i siedem kontaktronów. Schemat na żywo, arkusze wiercenia, montaż i lista zakupów.',
+    description: 'Elektryka szafy: dziewięć pasków LED 24 V, ukryty włącznik i osiem kontaktronów. Schemat na żywo, arkusze wiercenia, montaż i lista zakupów.',
   },
   {
     href: '/plan',

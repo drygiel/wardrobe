@@ -67,7 +67,7 @@ export function DrillSheet() {
           <svg className={styles.drawing} viewBox={`${-12 * k} ${-14 * k} ${length + 24 * k} ${width + 28 * k}`} role="img" aria-label={`Rysunek formatki ${board.label} z ${items.length} miejscami do wycięcia`}>
             <rect className={styles.oak} width={length} height={width} rx={k * 0.2} />
             <text className={styles.edge} x={length / 2} y={width + 5.2 * k} style={{ fontSize: k * 2.6 }}>
-              {board.form === 'door' ? 'krawędź z zawiasami' : 'front'}
+              {board.form === 'door' ? (board.edge ?? 'krawędź z zawiasami') : 'front'}
             </text>
 
             {items.map((drill, i) => {

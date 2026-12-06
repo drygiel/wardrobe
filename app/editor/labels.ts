@@ -1,5 +1,5 @@
 import type { Unit } from '../contexts/AppContext';
-import { DIMMERS, LEDS } from '../electric/data';
+import { DIMMERS, type DoorId, DRAWER_OF, LEDS } from '../electric/data';
 
 type Gender = 0 | 1 | 2; // masculine, feminine, neuter or plural
 
@@ -16,6 +16,8 @@ const NOUNS: Record<string, [string, Gender]> = {
   Shelf: ['Półka', 1],
   Strip: ['Listwa', 1],
   Drawer: ['Szuflada', 1],
+  DrawerFront: ['Front szuflady', 0],
+  Worktop: ['Blat', 0],
   Carcass: ['Korpus regału', 0],
 };
 
@@ -27,6 +29,7 @@ const ADJECTIVES: Record<string, [string, string, string]> = {
   Rear: ['tylny', 'tylna', 'tylne'],
   L: ['lewy', 'lewa', 'lewe'],
   R: ['prawy', 'prawa', 'prawe'],
+  Commode: ['komody', 'komody', 'komody'], // the chest of drawers beside section A
 };
 
 const ELECTRIC: Record<string, string> = {
@@ -60,7 +63,7 @@ export function partLabel(name: string): string {
     const led = LEDS.find(l => l.strip === match![1]);
     if (led) return `Taśma LED, ${led.place}`;
   }
-  if ((match = /^Door_Sensor_(F\d\d)$/.exec(name))) return `Czujnik drzwi ${match[1]}`;
+  if ((match = /^Door_Sensor_(F\d\d)$/.exec(name))) return `Czujnik ${DRAWER_OF[match[1] as DoorId] ? 'szuflady' : 'drzwi'} ${match[1]}`;
   if ((match = /^Door_Magnet_(F\d\d)$/.exec(name))) return `Magnes czujnika ${match[1]}`;
   if ((match = /^Door_Wire_(.+)$/.exec(name))) return `Przewód czujników ${match[1]}`;
   if ((match = /^(J\d\d)_Dowel/.exec(name))) return `Kołek 8×40, złącze ${match[1]}`;
@@ -68,8 +71,9 @@ export function partLabel(name: string): string {
   if ((match = /^(H\d\d)_F\d\d_(Arm|Cup|Plate)$/.exec(name))) return `${HINGE_PARTS[match[2]]} zawiasu ${match[1]}`;
   if ((match = /^MB(\d)_/.exec(name))) return `Klocek montażowy ${match[1]}`;
   if ((match = /^PIN_(.+)_(\d)$/.exec(name))) return `Podpórka ${match[2]}, ${partLabel(`IN_${match[1]}`).toLowerCase()}`;
-  if ((match = /^(F\d\d)_Handle$/.exec(name))) return `Uchwyt drzwi ${match[1]}`;
-  if ((match = /^([BCD]\d)_BackPanel$/.exec(name))) return `Plecy ${match[1]}`;
+  // F10 and up are the drawer fronts of the commode
+  if ((match = /^(F\d\d)_Handle$/.exec(name))) return `Uchwyt ${Number(match[1].slice(1)) >= 10 ? 'szuflady' : 'drzwi'} ${match[1]}`;
+  if ((match = /^([ABCD]\d)_BackPanel$/.exec(name))) return `Plecy ${match[1]}`;
 
   match = /^(?:P\d\d|F\d\d|IN|DR|A)_(?:[ABCD]_)?(.+)$/.exec(name);
   const [head, ...rest] = match ? match[1].split('-') : [];
@@ -100,7 +104,7 @@ export function treePath(name: string, group: string, columns: string[]): string
       return [column];
     case 'fronts':
       if (name.endsWith('_Handle')) return ['Uchwyty'];
-      return [name.includes('Filler') ? 'Maskownice' : 'Drzwi'];
+      return [name.includes('Filler') ? 'Maskownice' : name.includes('DrawerFront') ? 'Fronty szuflad' : 'Drzwi'];
     case 'dowels':
       return ['Kołki', `Złącze ${name.slice(0, 3)}`];
     case 'interiorDowels':

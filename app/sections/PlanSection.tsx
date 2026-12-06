@@ -8,10 +8,10 @@ import styles from './PlanSection.module.scss';
 export type PlanRow = { view: PlanView; name: string; value: string; text: string; href?: string };
 
 const ROWS: PlanRow[] = [
-  { view: 'front', name: 'Widok z przodu', value: `${SIZE.width} × ${SIZE.height} mm`, text: 'Bez frontów. Podział na regał A, szafę B, wnękę C i szafę D. Paski LED w kolorze.' },
+  { view: 'front', name: 'Widok z przodu', value: `${SIZE.width} × ${SIZE.height} mm`, text: 'Bez frontów. Podział na regał A z komodą, szafę B, wnękę C i szafę D. Paski LED w kolorze.' },
   { view: 'side', name: 'Widok z boku', value: `${SIZE.depthOverall} × ${SIZE.height} mm`, text: `Głębokość ramy ${SIZE.depth} mm, z uchwytami razem ${SIZE.depthOverall} mm.` },
-  { view: 'top', name: 'Widok z góry', value: `${SIZE.width} × ${SIZE.depthOverall} mm`, text: 'Wieńce, regał A i linia frontów z uchwytami.' },
-  { view: 'A', name: 'Regał A', value: '408 mm', text: 'Otwarte półki i zamykana szafka na dole.' },
+  { view: 'top', name: 'Widok z góry', value: `${SIZE.width} × ${SIZE.depthOverall} mm`, text: 'Wieńce, regał A, płytsza komoda i linia frontów z uchwytami.' },
+  { view: 'A', name: 'Regał A z komodą', value: '920 mm', text: 'Otwarte półki szerokości 408 mm, pod nimi komoda z czterema szufladami.' },
   { view: 'B', name: 'Szafa B', value: '1226 mm', text: 'Półki górne i siedem szuflad pod nimi.' },
   { view: 'C', name: 'Wnęka C', value: '360 mm', text: 'Cztery półki, drzwi dolne na zawiasach i LED nad wnęką.' },
   { view: 'D', name: 'Szafa D', value: '694 mm', text: 'Półki, małe półki boczne i LED z prawej.' },

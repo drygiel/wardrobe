@@ -3,7 +3,7 @@
 # 1. Everything except the fronts, with the fronts and the hinge parts they carry hidden: the interior as if the doors were open.
 # 2. Each drawer alone, slid out as far as on the site, fronts still hidden, so its inside is not lit through a closed slot.
 # 3. Outer faces of the fronts and the handles, doors closed.
-# 4. Edges and inner faces of the fronts, doors open at the end of their clips.
+# 4. Edges and inner faces of the fronts, doors open at the end of their clips, the commode's drawers pulled out.
 # Each bake is one temporary joined copy: Blender bakes selected objects one by one and walks the whole
 # 8K image for each (~15 s apiece), while a joined copy takes the whole atlas in about a minute.
 # With --frame (`yarn bake:frame`) it bakes only the frame pieces P01-P14, alone in the scene and spread apart, into
@@ -49,8 +49,9 @@ scene.cycles.samples = 128
 scene.cycles.caustics_reflective = scene.cycles.caustics_refractive = False
 
 wardrobe = bpy.data.collections['Wardrobe'].all_objects
-fronts = set(bpy.data.collections['2_Fronts'].all_objects)
-baked = [o for o in wardrobe if o.type == 'MESH' and 'Baked' in o.data.uv_layers]
+# The commode's drawer fronts and their handles (F10-F13) live in their own collection
+fronts = set(bpy.data.collections['2_Fronts'].all_objects) | {o for o in wardrobe if re.match(r'F\d\d_', o.name)}
+baked =[o for o in wardrobe if o.type == 'MESH' and 'Baked' in o.data.uv_layers]
 electric = set(bpy.data.collections['Electric'].objects)
 for o in electric:
     o.hide_render = True  # the wiring is a separate overlay on the site, it must not shade the atlas
@@ -118,6 +119,12 @@ def bake(objs, use_clear, margin, keep=None, slide=0.0, type='COMBINED', **optio
 def world_box(o):
     corners = [o.matrix_world @ Vector(c) for c in o.bound_box]
     return Vector(min(c[i] for c in corners) for i in range(3)), Vector(max(c[i] for c in corners) for i in range(3))
+
+
+def reach(drawer):
+    """How far the site slides a drawer out: SLIDE of its depth, the front and handle it carries included."""
+    boxes = [world_box(o) for o in [drawer] + list(drawer.children_recursive) if o.type == 'MESH' and o not in electric]
+    return (max(hi.x for lo, hi in boxes) - min(lo.x for lo, hi in boxes)) * SLIDE
 
 
 def touch(a, b, tol=0.001):
@@ -295,7 +302,7 @@ for o in hidden_in_step1:
 bake([o for o in baked if o not in fronts], use_clear=True, margin=MARGIN)
 uncover([o for o in baked if o not in fronts and o not in drawers], MARGIN)
 for drawer in drawers:
-    bake([drawer], use_clear=False, margin=OVER_MARGIN, slide=drawer.dimensions.x * SLIDE)
+    bake([drawer], use_clear=False, margin=OVER_MARGIN, slide=reach(drawer))
 for o in hidden_in_step1:
     o.hide_render = False
 
@@ -303,6 +310,10 @@ bake(panels + handles, use_clear=False, margin=OVER_MARGIN, keep=closed_side)
 uncover(panels + handles, OVER_MARGIN, keep=closed_side)
 
 scene.frame_set(OPEN_FRAME)
+# A drawer that carries its own front (the commode's) is pulled out for this step, as the doors are swung open
+for drawer in drawers:
+    if any(child in fronts for child in drawer.children):
+        drawer.location.x -= reach(drawer)
 bake(panels, use_clear=False, margin=OVER_MARGIN, keep=open_side)
 uncover(panels, OVER_MARGIN, keep=open_side)
 

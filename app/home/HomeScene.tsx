@@ -25,6 +25,7 @@ import {
   stripped,
 } from './chapters';
 import hintStyles from '@/components/LineHint.module.scss';
+import { SIZE } from '@/site';
 import { light } from '@/theme';
 import { DRAFT_LABELS, FLOOR_SEGMENTS, WALL_SEGMENTS } from './draft';
 import { LAYERS, layerIndex, layerOfKind } from './layers';
@@ -46,6 +47,7 @@ export type HeroProgress = {
 type Result = GLTF & { nodes: Record<string, THREE.Object3D> };
 
 // Model space: front faces -X, the back sits at x = 0, section A at -Z, up is +Y
+const WIDTH = SIZE.width / 1000; // metres, the commode included
 const CENTER = new THREE.Vector3(-0.265, 1.33, -1.344);
 // Pens follow the theme, as --ink, --muted and --accent do in global.scss
 const INK = light ? '#1b1815' : '#e0ddd6';
@@ -401,7 +403,7 @@ export function HomeScene({ progress, labels, finalText, callouts, hint, onCount
           kind === 'front'
             ? 0
             : THREE.MathUtils.clamp(
-                (mesh.getWorldPosition(new THREE.Vector3()).z + 2.688) / 2.688,
+                (mesh.getWorldPosition(new THREE.Vector3()).z + WIDTH) / WIDTH,
                 0,
                 1,
               ) * 0.35,

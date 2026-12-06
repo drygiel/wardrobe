@@ -7,17 +7,17 @@ import cn from 'classnames';
 import { ELECTRIC_GLB, FRAME_GLB, FRAME_PIECES, WARDROBE_GLB } from '@/assets';
 import { Electric, wireColor, type WireMaterial, wireMaterial } from '@/components/Electric';
 import { boxes } from '@/components/PlanDrawing';
-import { DOORS, useParts } from '@/components/parts';
+import { DOORS, kindOf, slideName, useParts } from '@/components/parts';
 import { damp } from '@/components/schematic';
 import { useCircuit } from './circuit';
-import { circuitsOf, DOOR_IDS, type DoorId, type LedId, LEDS, num } from './data';
+import { circuitsOf, DOOR_IDS, type DoorId, DRAWER_OF, type LedId, LEDS, num } from './data';
 import styles from './Elektryka.module.scss';
 
 type Result = GLTF & { nodes: Record<string, THREE.Mesh> };
 type View = { label: string; position: [number, number, number]; target: [number, number, number] };
 
 const VIEWS: View[] = [
-  { label: 'Cała szafa', position: [-6.4, 2.3, -4.2], target: [-0.26, 1.3, -1.34] },
+  { label: 'Cała szafa', position: [-7.3, 2.45, -4.9], target: [-0.26, 1.3, -1.6] },
   { label: 'Rozdzielnia', position: [-1.05, 1.32, -0.62], target: [-0.04, 1.13, -0.88] },
   { label: 'Zasilacz', position: [-0.95, 0.78, -0.72], target: [-0.05, 0.31, -0.9] },
 ];
@@ -30,7 +30,9 @@ function viewPosition(view: View, aspect: number) {
 }
 
 const noRaycast = () => null;
-const doorName = (id: DoorId) => Object.keys(DOORS).find(name => name.startsWith(`${id}_`))!;
+// The part a contact's front moves: a hinged door swings itself, the commode's top front rides on its drawer
+const doorName = (id: DoorId) => DRAWER_OF[id] ?? Object.keys(DOORS).find(name => name.startsWith(`${id}_`))!;
+const isWatched = (name: string) => DOOR_IDS.some(id => name.startsWith(`${id}_`)) && !name.endsWith('_Handle');
 const isWire = (name: string) => /Wire|Feed|Mains|Jumpers/.test(name);
 
 function haloTexture() {
@@ -153,8 +155,8 @@ function XrayScene({ focus, fly, active, fine }: SceneProps) {
     }
     const led = leds.find(item => item.name === node.name);
     if (led) return <mesh key={node.name} name={node.name} geometry={mesh.geometry} position={node.position} quaternion={node.quaternion} material={led.strip} raycast={noRaycast} />;
-    const door = node.name in DOORS && DOOR_IDS.includes(node.name.slice(0, 3) as DoorId);
-    return (
+    const door = isWatched(node.name);
+    const body = (
       <mesh
         key={node.name}
         name={node.name}
@@ -170,6 +172,14 @@ function XrayScene({ focus, fly, active, fine }: SceneProps) {
         <lineSegments geometry={edgesOf(mesh.geometry)} material={line} raycast={noRaycast} />
         {children}
       </mesh>
+    );
+    // useParts slides a drawer by the group around it
+    return kindOf(node.name) === 'drawer' ? (
+      <group key={node.name} name={slideName(node.name)}>
+        {body}
+      </group>
+    ) : (
+      body
     );
   };
 
@@ -222,7 +232,7 @@ export function Xray() {
         </Canvas>
         <p className={styles.stageHint}>
           {fine && <span className="drag-cue" aria-hidden="true" />}
-          {fine ? 'Przeciągnij, aby obrócić. Kliknij drzwi, aby je otworzyć.' : 'Stuknij, aby obracać. Stuknij drzwi, aby je otworzyć.'}
+          {fine ? 'Przeciągnij, aby obrócić. Kliknij drzwi albo górny front komody, aby je otworzyć.' : 'Stuknij, aby obracać. Stuknij drzwi albo górny front komody, aby je otworzyć.'}
         </p>
       </div>
 
@@ -254,7 +264,7 @@ export function Xray() {
                   {led.id}, {led.place}
                 </span>
                 <small>
-                  {led.dimmer}, {led.doors ? 'dowolne drzwi' : 'S1'}, {num(led.wireMetres, 2)} m kabla
+                  {led.dimmer}, {led.doors ? 'drzwi lub szuflada' : 'S1'}, {num(led.wireMetres, 2)} m kabla
                 </small>
               </button>
             </li>

@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { Icon } from '@/editor/icons';
-import { DIMMERS, DOOR_IDS, FULL_WATT, LED_METRES, LEDS, num, PSU_WATT, VOLT } from '@/electric/data';
+import { DIMMERS, FULL_WATT, HINGED_DOORS, LED_METRES, LEDS, num, PSU_WATT, VOLT } from '@/electric/data';
 import { useReveal } from '@/hooks/useReveal';
 import styles from './LedSection.module.scss';
 
@@ -35,7 +35,7 @@ export default function LedSection() {
         {/* Whatever another page or section already describes is linked there */}
         <p>
           <Link className="mention" to="/elektryka#obwod">
-            Osiem odcinków taśmy {VOLT} V
+            Dziewięć odcinków taśmy {VOLT} V
           </Link>{' '}
           leży we frezach {num(GROOVE.width)} × {num(GROOVE.depth, 1)} mm,{' '}
           <Link className="mention" to="#zamowienie">
@@ -44,7 +44,7 @@ export default function LedSection() {
           i wnętrza. Taśma siedzi w aluminiowym profilu z kloszem: zamiast rzędu diod widać jedną równą linię światła, a profil odprowadza ciepło od drewna.
         </p>
         <p>
-          Środek szafy zapala się sam, gdy otworzysz którekolwiek z {DOOR_IDS.length} drzwi:{' '}
+          Środek szafy zapala się sam, gdy otworzysz którekolwiek z {HINGED_DOORS.length} drzwi albo górną szufladę komody:{' '}
           <Link className="mention" to="/elektryka#obwod">
             kontaktrony przy drzwiach
           </Link>{' '}
@@ -122,7 +122,7 @@ export default function LedSection() {
           </g>
         </svg>
 
-        {/* The eight strips to scale, lighting one after another as the section comes into view */}
+        {/* The nine strips to scale, lighting one after another as the section comes into view */}
         <ol className={styles.strips}>
           {LEDS.map((led, i) => (
             <li key={led.id} style={{ '--i': i, '--w': led.metres / longest } as React.CSSProperties}>

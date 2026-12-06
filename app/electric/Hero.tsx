@@ -5,11 +5,12 @@ import { FRAME_GLB, FRAME_PIECES, WARDROBE_GLB } from '@/assets';
 import { boxes } from '@/components/PlanDrawing';
 import { kindOf } from '@/components/parts';
 import SiteNav from '@/sections/SiteNav';
+import { SIZE } from '@/site';
 import { useCircuit } from './circuit';
-import { CABLE_METRES, CONTACTS, contact, DOOR_IDS, DRILLS, FULL_WATT, LED_METRES, LEDS, num, ROUTES, type Route } from './data';
+import { CABLE_METRES, CONTACTS, contact, DOOR_IDS, DRILLS, frontName, FULL_WATT, HINGED_DOORS, LED_METRES, LEDS, num, ROUTES, type Route } from './data';
 import styles from './Elektryka.module.scss';
 
-const WIDE = 2688;
+const WIDE = SIZE.width;
 const HIGH = 2650; // top of the frame, Blender z in mm
 type Flat = [number, number];
 // Front elevation: section A on the left, millimetres from the top left corner
@@ -86,7 +87,8 @@ function Board() {
     return {
       panels: all.filter(b => ['shelf', 'support', 'aShelf', 'aSide', 'frame'].includes(kindOf(b.name))).map(flat),
       strips: all.filter(b => kindOf(b.name) === 'led').map(flat),
-      doors: all.filter(b => /^F0[1-7]_.*Door/.test(b.name)).map(flat),
+      // the fronts a contact watches: the hinged doors and the commode's top drawer front
+      doors: all.filter(b => DOOR_IDS.some(id => b.name.startsWith(`${id}_`)) && !b.name.endsWith('_Handle')).map(flat),
     };
   }, [wardrobe, frame]);
 
@@ -98,10 +100,11 @@ function Board() {
   };
 
   const [sw, sh] = front(913, 1287);
-  const rows = LEDS.map((led, i) => ({ led, y: 760 + i * 34 }));
+  // One output connector a strip; L9 is teed off the L5 cable in cabinet B and has none
+  const rows = LEDS.filter(led => !led.from).map((led, i) => ({ led, y: 760 + i * 34 }));
 
   return (
-    <svg className={styles.board} viewBox="-90 -130 2868 2880" role="group" aria-label="Rzut szafy od frontu z przebiegiem kabli. Kontaktrony można kliknąć.">
+    <svg className={styles.board} viewBox={`-90 -130 ${WIDE + 180} 2880`} role="group" aria-label="Rzut szafy od frontu z przebiegiem kabli. Kontaktrony można kliknąć.">
       <defs>
         <filter id="led-glow" x="-200%" y="-20%" width="500%" height="140%">
           <feGaussianBlur stdDeviation="70" />
@@ -135,7 +138,7 @@ function Board() {
         <rect key={p.name} className={styles.panel} x={p.x} y={p.y} width={Math.max(p.w, 2)} height={Math.max(p.h, 2)} />
       ))}
 
-      {([['A', 204], ['B', 1040], ['C', 1823], ['D', 2340]] as const).map(([name, x]) => (
+      {([['A', 460], ['B', 1552], ['C', 2335], ['D', 2852]] as const).map(([name, x]) => (
         <text key={name} className={styles.section} x={x} y={-44}>
           {name}
         </text>
@@ -192,7 +195,7 @@ function Board() {
             role="button"
             tabIndex={0}
             aria-pressed={open}
-            aria-label={`Kontaktron ${contact(door)}, drzwi ${door}`}
+            aria-label={`Kontaktron ${contact(door)}, ${frontName(door)}`}
             onClick={() => circuit.toggleDoor(door)}
             onKeyDown={event => {
               if (event.key === 'Enter' || event.key === ' ') {
@@ -220,7 +223,7 @@ function Board() {
 
 const rect = ([x, y]: Flat, width: number, height: number) => ({ x, y, width, height });
 // Paired contacts sit 40 mm apart, so their designators go to the outer sides
-const LABEL_X: Record<(typeof DOOR_IDS)[number], number> = { F01: -34, F02: 34, F03: -34, F04: 34, F05: -34, F06: 0, F07: 0 };
+const LABEL_X: Record<(typeof DOOR_IDS)[number], number> = { F01: -34, F02: 34, F03: -34, F04: 34, F05: -34, F06: 0, F07: 0, F13: 0 };
 const BOARD_VISIBLE = new Set(DRILLS.filter(d => d.kind === 'hole').map(d => d.board));
 
 // Silkscreen leader from the switch on the page to the switch on the board
@@ -280,7 +283,7 @@ export function Hero() {
       <div className={styles.intro}>
         <h1 className={styles.sr}>Elektryka szafy</h1>
         <TraceTitle live={circuit.s1} />
-        <p className={styles.lead}>Osiem pasków LED na 24 V, ukryty włącznik i siedem kontaktronów. Tu jest wszystko, co trzeba wywiercić, zanim szafa stanie.</p>
+        <p className={styles.lead}>Dziewięć pasków LED na 24 V, ukryty włącznik i osiem kontaktronów: {HINGED_DOORS.length} przy drzwiach i jeden przy górnej szufladzie komody. Tu jest wszystko, co trzeba wywiercić, zanim szafa stanie.</p>
 
         <div className={styles.switchRow}>
           <button className={cn(styles.rocker, circuit.s1 && styles.rockerOn)} data-rocker="" aria-pressed={circuit.s1} aria-label="Włącznik S1" onClick={circuit.toggleS1}>
@@ -290,7 +293,7 @@ export function Hero() {
           <p>
             <b>S1, ukryty włącznik</b>
             <br />
-            {circuit.s1 ? 'Świeci regał A i wnęka C.' : 'Naciśnij, aby zapalić regał A i wnękę C.'} Kliknij kontaktron K na rysunku, a otworzysz drzwi przed nim.
+            {circuit.s1 ? 'Świeci regał A i wnęka C.' : 'Naciśnij, aby zapalić regał A i wnękę C.'} Kliknij kontaktron K na rysunku, a otworzysz drzwi albo szufladę przed nim.
           </p>
         </div>
 
