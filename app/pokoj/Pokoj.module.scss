@@ -33,6 +33,11 @@
         cursor: grabbing;
     }
 
+    // camera-controls sets touch-action: none on the element it listens on, which stops the page scrolling under a finger
+    * {
+        touch-action: pan-y !important;
+    }
+
     .ready & {
         opacity: 1;
         transform: none;

@@ -36,7 +36,6 @@ const COLORS: Record<string, string> = {
 };
 
 const CALM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const TOUCH = window.matchMedia('(pointer: coarse)').matches;
 
 function useRoom() {
   const room = useGLTF(ROOM_GLB);
@@ -184,8 +183,8 @@ export default function RoomScene({ view, intro }: Props) {
         maxPolarAngle={Math.PI * 0.56}
         dollyToCursor
         mouseButtons={{ left: ACTION.ROTATE, middle: ACTION.NONE, right: ACTION.NONE, wheel: ACTION.DOLLY }}
-        // A finger on a phone keeps scrolling the page; two fingers turn and zoom
-        touches={{ one: TOUCH ? ACTION.NONE : ACTION.TOUCH_ROTATE, two: ACTION.TOUCH_DOLLY_ROTATE, three: ACTION.NONE }}
+        // One finger turns, two turn and zoom; a vertical swipe still scrolls the page (touch-action in Pokoj.module.scss)
+        touches={{ one: ACTION.TOUCH_ROTATE, two: ACTION.TOUCH_DOLLY_ROTATE, three: ACTION.NONE }}
       />
     </>
   );
