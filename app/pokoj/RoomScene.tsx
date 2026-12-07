@@ -124,6 +124,7 @@ export default function RoomScene({ view, intro }: Props) {
   const controls = useRef<CameraControlsImpl>(null!);
   const camera = useThree(s => s.camera) as THREE.PerspectiveCamera;
   const aspect = useThree(s => s.size.width / s.size.height);
+  const invalidate = useThree(s => s.invalidate);
   const sun = useRef<THREE.DirectionalLight>(null!);
 
   useLayoutEffect(() => {
@@ -182,6 +183,10 @@ export default function RoomScene({ view, intro }: Props) {
         minPolarAngle={0}
         maxPolarAngle={Math.PI * 0.56}
         dollyToCursor
+        // camera-controls ignores drags until its next update(), which runs only in a rendered frame. A press released
+        // without moving renders none, so on a demand loop every later drag was dropped.
+        onStart={() => invalidate()}
+        onEnd={() => invalidate()}
         mouseButtons={{ left: ACTION.ROTATE, middle: ACTION.NONE, right: ACTION.NONE, wheel: ACTION.DOLLY }}
         // One finger turns, two turn and zoom; a vertical swipe still scrolls the page (touch-action in Pokoj.module.scss)
         touches={{ one: ACTION.TOUCH_ROTATE, two: ACTION.TOUCH_DOLLY_ROTATE, three: ACTION.NONE }}
