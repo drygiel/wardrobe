@@ -48,6 +48,9 @@ radiator = bpy.data.objects['Radiator_Box']
 hidden = [o for o in parts + pieces + plan + electric + hardware + window + [radiator] if o.hide_get()]
 scene = bpy.context.scene
 frame = scene.frame_current
+# The site measures a part along its own edges. A bevel left on in the viewport is exported: each edge comes out twice,
+# both shorter than the part
+bevels = [m for o in parts + pieces + plan for m in o.modifiers if m.type == 'BEVEL' and m.show_viewport]
 
 
 def export(objs, name, animations, texcoords=True, materials='NONE'):
@@ -358,6 +361,8 @@ def room_without_hall():
 
 shell = None
 try:
+    for m in bevels:
+        m.show_viewport = False
     if '--list' not in sys.argv:
         shell = room_without_hall()
         export([shell, radiator] + window, 'Room.glb', False, texcoords=False, materials='EXPORT')
@@ -377,6 +382,8 @@ finally:
         bpy.data.objects.remove(shell)
         bpy.data.meshes.remove(mesh)
     scene.frame_set(frame)
+    for m in bevels:
+        m.show_viewport = True
     for o in hidden:
         o.hide_set(True)
     for o in view_layer.objects:
