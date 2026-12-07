@@ -286,10 +286,13 @@ function awayOf(part: { name: string; kind: Kind; box: THREE.Box3 }, frameBox: T
 type PartRest = {
   line: LineSegments2;
   pivot?: { name: string; position: THREE.Vector3 };
-  handles: {
+  // Every mesh below the part, moving with it: a door's handle, a commode drawer's front and that front's handle
+  carried: {
     name: string;
+    kind: Kind;
     geometry: THREE.BufferGeometry;
     position: THREE.Vector3;
+    quat: THREE.Quaternion;
     line: LineSegments2;
   }[];
 };
@@ -385,6 +388,13 @@ export function HomeScene({ progress, labels, finalText, callouts, hint, onCount
 
   const parts = useMemo(() => {
     const list: Part[] = [];
+    const toPart = new THREE.Matrix4();
+    const carriedBy = (mesh: THREE.Mesh) => {
+      const found: THREE.Mesh[] = [];
+      mesh.updateWorldMatrix(true, true);
+      mesh.traverse(node => void (node !== mesh && (node as THREE.Mesh).isMesh && found.push(node as THREE.Mesh)));
+      return found;
+    };
     const add = (node: THREE.Object3D) => {
       const mesh = node as THREE.Mesh;
       const kind = kindOf(mesh.name);
@@ -418,14 +428,18 @@ export function HomeScene({ progress, labels, finalText, callouts, hint, onCount
         pivot: parent.name.endsWith('_Pivot')
           ? { name: parent.name, position: parent.position.clone() }
           : undefined,
-        handles: mesh.children
-          .filter(ch => (ch as THREE.Mesh).isMesh)
-          .map(ch => ({
+        carried: carriedBy(mesh).map(ch => {
+          const local = toPart.copy(mesh.matrixWorld).invert().multiply(ch.matrixWorld);
+          const kind = kindOf(ch.name);
+          return {
             name: ch.name,
-            geometry: (ch as THREE.Mesh).geometry,
-            position: ch.position.clone(),
-            line: edgeLine((ch as THREE.Mesh).geometry, materials.handle.line),
-          })),
+            kind,
+            geometry: ch.geometry,
+            position: new THREE.Vector3().setFromMatrixPosition(local),
+            quat: new THREE.Quaternion().setFromRotationMatrix(local),
+            line: edgeLine(ch.geometry, materials[kind].line),
+          };
+        }),
       });
     };
     Object.values(wardrobe.nodes).forEach(node => {
@@ -576,7 +590,7 @@ export function HomeScene({ progress, labels, finalText, callouts, hint, onCount
     glow.matrixAutoUpdate = false;
     glow.visible = false;
     glow.raycast = () => {};
-    const lines = parts.flatMap(p => [p.line, ...p.handles.map(h => h.line)]);
+    const lines = parts.flatMap(p => [p.line, ...p.carried.map(c => c.line)]);
     return { red, redMaterial, glow, lines, edge: '' };
   }, [parts]);
 
@@ -616,7 +630,7 @@ export function HomeScene({ progress, labels, finalText, callouts, hint, onCount
       LAYERS.map((layer, i) => {
         if (layer.id === 'hinges') return hinges.size;
         if (layer.id === 'dowels') return fixings;
-        return parts.filter(p => p.layer === i).reduce((sum, p) => sum + 1 + p.handles.length, 0);
+        return parts.flatMap(p => [p.kind, ...p.carried.map(c => c.kind)]).filter(kind => layerOfKind(kind) === i).length;
       }),
     );
   }, [parts, hardware, onCounts]);
@@ -1091,15 +1105,16 @@ export function HomeScene({ progress, labels, finalText, callouts, hint, onCount
                   onClick={DOORS[part.name] || part.kind === 'drawer' ? onClick : undefined}
                 >
                   <primitive object={part.line} />
-                  {part.handles.map(h => (
+                  {part.carried.map(c => (
                     <mesh
-                      key={h.name}
-                      name={h.name}
-                      geometry={h.geometry}
-                      material={materials.handle.surface}
-                      position={h.position}
+                      key={c.name}
+                      name={c.name}
+                      geometry={c.geometry}
+                      material={materials[c.kind].surface}
+                      position={c.position}
+                      quaternion={c.quat}
                     >
-                      <primitive object={h.line} />
+                      <primitive object={c.line} />
                     </mesh>
                   ))}
                 </mesh>
